@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local Claude / agent tooling
+.claude/
+.agents/
+skills-lock.json

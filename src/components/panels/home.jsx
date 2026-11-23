@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PROJECTS from '../../data/projects'
 
-const carouselProjects = PROJECTS
+// Home page shows the first 3 projects — order PROJECTS by importance.
+const featuredProjects = PROJECTS.slice(0, 3)
 
 export default function Home({ onNavigate }) {
   const navigate = useNavigate()
@@ -38,35 +39,6 @@ export default function Home({ onNavigate }) {
     }, duration)
     return () => clearTimeout(t)
   }, [frameIndex])
-
-  /* ── Carousel state ── */
-  const [activeSlide, setActiveSlide] = useState(0)
-  const autoplayRef  = useRef(null)
-  const trackRef     = useRef(null)
-
-  const goToSlide = useCallback((idx) => {
-    setActiveSlide(idx)
-  }, [])
-
-  const nextSlide = useCallback(() => {
-    setActiveSlide(prev => (prev + 1) % carouselProjects.length)
-  }, [])
-
-  const prevSlide = useCallback(() => {
-    setActiveSlide(prev => (prev - 1 + carouselProjects.length) % carouselProjects.length)
-  }, [])
-
-  // Autoplay logic
-  useEffect(() => {
-    autoplayRef.current = setInterval(nextSlide, 4500)
-    return () => clearInterval(autoplayRef.current)
-  }, [nextSlide])
-
-  const pauseAutoplay = () => clearInterval(autoplayRef.current)
-  const resumeAutoplay = () => {
-    clearInterval(autoplayRef.current)
-    autoplayRef.current = setInterval(nextSlide, 4500)
-  }
 
   return (
     <section className="panel active" id="panel-home">
@@ -117,17 +89,10 @@ export default function Home({ onNavigate }) {
 
       </div>
 
-      {/* ── Selected Work — Carousel ── */}
-      <div className="carousel-section p-anim">
-        <div className="carousel-header">
-          <p className="hero-recent-label">some of my work</p>
-          <div className="carousel-nav">
-            <button className="carousel-arrow" onClick={prevSlide} aria-label="Previous project">←</button>
-            <span className="carousel-counter">
-              {String(activeSlide + 1).padStart(2, '0')} / {String(carouselProjects.length).padStart(2, '0')}
-            </span>
-            <button className="carousel-arrow" onClick={nextSlide} aria-label="Next project">→</button>
-          </div>
+      {/* ── Selected Work ── */}
+      <div className="work-section p-anim">
+        <div className="work-header">
+          <p className="hero-recent-label">selected work</p>
           <button
             className="hero-see-all"
             onClick={() => onNavigate('projects')}
@@ -136,50 +101,21 @@ export default function Home({ onNavigate }) {
           </button>
         </div>
 
-        <div
-          className="carousel-track-wrapper"
-          onMouseEnter={pauseAutoplay}
-          onMouseLeave={resumeAutoplay}
-        >
-          <div
-            className="carousel-track"
-            ref={trackRef}
-            style={{ transform: `translateX(-${activeSlide * 100}%)` }}
-          >
-            {carouselProjects.map((p, i) => (
-              <button
-                key={p.num}
-                className={`carousel-slide ${i === activeSlide ? 'active' : ''}`}
-                onClick={() => p.slug ? navigate(`/projects/${p.slug}`) : onNavigate('projects')}
-              >
-                <div
-                  className="carousel-slide-bg"
-                  style={p.cover ? { backgroundImage: `url(${p.cover})` } : undefined}
-                />
-                <div className="carousel-slide-overlay" />
-                <div className="carousel-slide-content">
-                  <span className="carousel-slide-num">{p.num}</span>
-                  <div className="carousel-slide-info">
-                    <span className="carousel-slide-badge">{p.badgeLabel}</span>
-                    <h3 className="carousel-slide-name">{p.name}</h3>
-                    <p className="carousel-slide-tagline">{p.tagline}</p>
-                  </div>
-                  <span className="carousel-slide-year">{p.year}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Dot indicators */}
-        <div className="carousel-dots">
-          {carouselProjects.map((_, i) => (
+        <div className="work-grid">
+          {featuredProjects.map(p => (
             <button
-              key={i}
-              className={`carousel-dot ${i === activeSlide ? 'active' : ''}`}
-              onClick={() => goToSlide(i)}
-              aria-label={`Go to project ${i + 1}`}
-            />
+              key={p.slug}
+              className="work-card"
+              onClick={() => navigate(`/projects/${p.slug}`)}
+            >
+              <div className="work-card-meta">
+                <span>{p.badgeLabel}</span>
+                <span>{p.year}</span>
+              </div>
+              <h3 className="work-card-name">{p.name}</h3>
+              <p className="work-card-tagline">{p.tagline}</p>
+              <span className="work-card-cta">Read more →</span>
+            </button>
           ))}
         </div>
       </div>
